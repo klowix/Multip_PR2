@@ -11,11 +11,13 @@ public class PlayerNetwork : NetworkBehaviour
     public NetworkVariable<bool> IsAlive = new(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     [SerializeField] private GameObject _playerModel; 
+    private PlayerShooting _playerShooting; 
 
     public override void OnNetworkSpawn()
     {
         HP.OnValueChanged += OnHpChanged;
         IsAlive.OnValueChanged += OnIsAliveChanged;
+        _playerShooting = GetComponent<PlayerShooting>();
 
         if (IsOwner) SubmitNicknameServerRpc(ConnectionUI.PlayerNickname);
     }
@@ -56,6 +58,7 @@ public class PlayerNetwork : NetworkBehaviour
         TeleportClientRpc(newPos);
 
         HP.Value = 100;
+       _playerShooting.Reload();
         IsAlive.Value = true;
     }
 
